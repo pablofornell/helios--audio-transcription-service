@@ -81,6 +81,10 @@ The GPU shares RAM with the CPU;
 use four CPU threads and one worker on the 7730U. These are starting settings, not a throughput
 guarantee. Compare representative audio in GPU and CPU mode.
 
+The image also applies `deploy/patches/whispercpp-vulkan-cached-readback.patch`, so
+results are read through cached memory. On the 7730U, a 180 s clip went from 127 s to
+34 s with the same text. Re-check the patch when changing `WHISPER_CPP_VERSION`.
+
 GPU has priority over CPU by default (`HELIOS_TRANSCRIBER_NO_GPU=false`):
 whisper.cpp selects the configured Vulkan device first and schedules supported
 operations there. CPU still handles operations that the GPU backend cannot execute
