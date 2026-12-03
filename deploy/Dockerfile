@@ -34,6 +34,13 @@ WORKDIR /src
 RUN git clone --depth 1 --branch ${WHISPER_CPP_VERSION} \
         https://github.com/ggml-org/whisper.cpp.git .
 
+# On integrated GPUs, v1.9.4 copies decoder results straight from uncached
+# shared memory, which made the 7730U decode about 12x slower. The patch sends
+# those reads through the cached staging buffer instead. `git apply` fails the
+# build if a new whisper.cpp version no longer matches: re-check it then.
+COPY deploy/patches/whispercpp-vulkan-cached-readback.patch /tmp/
+RUN git apply --verbose /tmp/whispercpp-vulkan-cached-readback.patch
+
 # -DBUILD_SHARED_LIBS=OFF statically links whisper.cpp's own libraries
 # (libggml*, libwhisper) into the whisper-cli binary -- upstream's CMake
 # default on Linux is ON, which instead scatters several .so files across
